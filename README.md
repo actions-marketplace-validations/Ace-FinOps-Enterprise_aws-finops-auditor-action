@@ -78,11 +78,15 @@ Get a Pro key at [Cloud FinOps Auditor Pro](https://aisser.gumroad.com/l/awmyxz)
 
 ## Enterprise & Multi-Account Upgrades
 
-- **Practitioner, $149 one-time, 366-day key:** license-gated single-account CLI features (`--remediate`, `--compliance`, `--fail-on-waste`). The $149/30-day findings guarantee is Practitioner only.
+- **Practitioner, $149 one-time, 366-day key:** license-gated single-account CLI features (`--remediate`, `--compliance`, `--fail-on-waste`). The $149/30-day findings guarantee is Practitioner only: run Practitioner in your first 30 days, and if it does not find at least $149 in estimated monthly waste, email support@aceengineeringsoftware.com for a full refund.
 - **Agency, $999 one-time, 366-day key:** AWS Organizations multi-account scanning and executive PDF reports. Cross-account IAM roles must already exist in member accounts; this is not zero setup.
 
 - **[AWS Cloud Cost Auditor (Practitioner & Agency Tiers)](https://aisser.gumroad.com/l/krgac)**
 
 Support is async by email: support@aceengineeringsoftware.com — see https://aceengineeringsoftware.com/support.html. Never email AWS secret keys or your license key.
 
-This repo has no LICENSE file and no open-source license is granted here; the license terms for this code have not been decided yet.
+## License
+
+The **Action wrapper in this repository** (`action.yml` and its documentation) is open source under the [MIT License](LICENSE) (Copyright (c) 2026 Ace Rodriguez).
+
+That MIT license covers the wrapper only. The `aws-finops-auditor` package this Action installs from PyPI is separate proprietary software, not MIT-licensed and not open source, and the paid Pro/Practitioner/Agency features are proprietary too. Running this Action does not grant MIT rights in the installed package.
