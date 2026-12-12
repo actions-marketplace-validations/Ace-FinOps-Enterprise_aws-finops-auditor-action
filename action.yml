@@ -1,5 +1,5 @@
 name: 'AWS FinOps Cost Auditor'
-description: 'Read-only AWS FinOps CLI auditor for CI/CD to detect idle EC2, orphaned EBS volumes, and unattached Elastic IPs.'
+description: 'Read-only single-account AWS FinOps auditor for CI/CD: idle EC2, unattached EBS, unassociated Elastic IPs, low-traffic NAT gateways, older RDS engines.'
 author: 'Ace Engineering'
 branding:
   icon: 'dollar-sign'
@@ -25,14 +25,14 @@ inputs:
   package-version:
     description: 'PyPI version constraint for aws-finops-auditor'
     required: false
-    default: '>=1.2.0'
+    default: '>=1.2.4,<2.0.0'
 
 outputs:
   monthly-waste:
-    description: 'Total identified monthly AWS waste in USD'
+    description: 'Estimated monthly AWS waste in USD (estimates, not billing data)'
     value: ${{ steps.audit.outputs.monthly_waste }}
   annual-waste:
-    description: 'Total identified annualized AWS waste in USD'
+    description: 'Estimated monthly waste times 12, in USD'
     value: ${{ steps.audit.outputs.annual_waste }}
 
 runs:
@@ -114,7 +114,7 @@ runs:
                 f.write("## AWS FinOps Cost Audit Summary\n\n")
                 f.write(f"- **Recoverable Monthly Spend:** `${monthly:,.2f}/mo`\n")
                 f.write(f"- **Annualized Impact:** `${annual:,.2f}/yr`\n\n")
-                f.write("> Need multi-account AWS Organization scanning, PDF executive showback reports, or generated bash remediation scripts? [Upgrade to Practitioner ($149/yr) / Agency ($999/yr)](https://aisser.gumroad.com/l/krgac?utm_source=github_action)\n")
+                f.write("> Estimates, not billing data. Practitioner ($149 one-time, 366-day key) unlocks license-gated CLI features; Agency ($999 one-time, 366-day key) adds multi-account Organization scanning and executive PDF reports: [Gumroad](https://aisser.gumroad.com/l/krgac?utm_source=github_action). Support: support@aceengineeringsoftware.com\n")
                 if fail_warning:
                     f.write(f"\n> **{fail_warning}**\n")
 

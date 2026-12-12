@@ -1,6 +1,17 @@
 # AWS FinOps Cost Auditor (GitHub Action)
 
-A zero-agent, read-only GitHub Action powered by [`aws-finops-auditor`](https://pypi.org/project/aws-finops-auditor/) to detect orphaned EBS volumes, idle EC2 instances, and unattached Elastic IPs directly in CI/CD workflows.
+A zero-agent, read-only GitHub Action powered by [`aws-finops-auditor`](https://pypi.org/project/aws-finops-auditor/) for CI/CD workflows. It runs the single-account CLI checks only:
+
+- Running EC2 instances with 7-day average CPU under 5%
+- EBS volumes in `available` state (unattached)
+- Elastic IPs with no association
+- Available NAT gateways with under 1 MB of measured traffic in 7 days
+- Older RDS engines flagged for review (PostgreSQL 12 or earlier, MySQL 5.7 or earlier)
+- Public-exposure and unencrypted flags for the resources collected
+
+It does **not** check EBS snapshots, gp2-to-gp3 migration, S3, CloudWatch logs, DynamoDB, load balancers, or AWS billing/CUR data, and it is not a complete AWS cost audit. Cost figures are flat estimates for review, not your AWS bill (for example, a flagged older RDS engine is a flat $146/month estimate — verify it against your own bill). Checks are edition-scoped: the Agency multi-account scan and the planned Marketplace report-only edition run different, smaller check lists. See the synthetic sample and exact IAM policies at [aceengineeringsoftware.com/finops.html](https://aceengineeringsoftware.com/finops.html).
+
+Exact IAM actions the live single-account scan calls: `ec2:DescribeInstances`, `ec2:DescribeVolumes`, `ec2:DescribeAddresses`, `ec2:DescribeNatGateways`, `cloudwatch:GetMetricStatistics`, `rds:DescribeDBInstances`, `pricing:GetProducts`. CSV mode calls no AWS APIs. No telemetry; paid gated features only POST `product_id` and `license_key` to Gumroad to verify the key.
 
 ## Quickstart
 
@@ -48,7 +59,7 @@ jobs:
 | `region` | AWS region(s) to scan in live mode, comma-separated | `us-east-1` |
 | `fail-on-waste` | Fail workflow if monthly USD waste exceeds threshold **(Pro)** | `''` |
 | `gumroad_license_key` | Pro subscription key, passed as `${{ secrets.GUMROAD_LICENSE_KEY }}` | `''` |
-| `package-version` | PyPI version constraint for `aws-finops-auditor` | `>=1.2.0` |
+| `package-version` | PyPI version constraint for `aws-finops-auditor` | `>=1.2.4,<2.0.0` |
 
 | Output | Description |
 | :--- | :--- |
@@ -57,16 +68,21 @@ jobs:
 
 ## Pro Features
 
-The following are **Pro** features, unlocked by passing `gumroad_license_key` (a Cloud FinOps Auditor Pro subscription, $19/month or $228/year):
+The following are **Pro** features, unlocked by passing `gumroad_license_key` (a Cloud FinOps Auditor Pro subscription, $19+/month):
 
 - **Fail-on-waste threshold enforcement** — the workflow fails when monthly waste exceeds `fail-on-waste`. Free runs still report the waste totals and exit 0; they never fail the build on waste.
-- **Bash remediation artifacts** — generates `remediate_anomalies.sh` with the cleanup commands for the waste found.
-- **CSV compliance exports** — generates `compliance_audit_export.csv` for SOC2/ISO27001 audit evidence.
+- **Bash remediation artifacts** — generates `remediate_anomalies.sh` for your review. The Action never runs it. The script defaults to `DRY_RUN=true`; read every command first, and do not assume re-running it is harmless.
+- **CSV compliance exports** — generates `compliance_evidence_export.csv`, violations only (unencrypted resources and public exposure, mapped to SOC 2 / ISO 27001 control labels). It is not a full inventory, no file is written if no violations are found, and the labels are a starting point for review, not a compliance certification.
 
 Get a Pro key at [Cloud FinOps Auditor Pro](https://aisser.gumroad.com/l/awmyxz) and store it as a repository secret named `GUMROAD_LICENSE_KEY`.
 
 ## Enterprise & Multi-Account Upgrades
 
-Need automated **AWS Organizations multi-account scanning**, **executive PDF showback reports**, and **idempotent bash remediation scripts**?
+- **Practitioner, $149 one-time, 366-day key:** license-gated single-account CLI features (`--remediate`, `--compliance`, `--fail-on-waste`). The $149/30-day findings guarantee is Practitioner only.
+- **Agency, $999 one-time, 366-day key:** AWS Organizations multi-account scanning and executive PDF reports. Cross-account IAM roles must already exist in member accounts; this is not zero setup.
 
 - **[AWS Cloud Cost Auditor (Practitioner & Agency Tiers)](https://aisser.gumroad.com/l/krgac)**
+
+Support is async by email: support@aceengineeringsoftware.com — see https://aceengineeringsoftware.com/support.html. Never email AWS secret keys or your license key.
+
+This repo has no LICENSE file and no open-source license is granted here; the license terms for this code have not been decided yet.
