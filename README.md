@@ -11,6 +11,12 @@ A zero-agent, read-only GitHub Action powered by [`aws-finops-auditor`](https://
 
 It does **not** check EBS snapshots, gp2-to-gp3 migration, S3, CloudWatch logs, DynamoDB, load balancers, or AWS billing/CUR data, and it is not a complete AWS cost audit. Cost figures are flat estimates for review, not your AWS bill (for example, a flagged older RDS engine is a flat $146/month estimate — verify it against your own bill). Checks are edition-scoped: the Agency multi-account scan and the Marketplace report-only edition run different, smaller check lists. The synthetic sample linked from [aceengineeringsoftware.com/finops.html](https://aceengineeringsoftware.com/finops.html) shows the Marketplace 1.1.0 four-check, report-only output shape, including EBS snapshot status enrichment and `scan_coverage.json`; this Action and the CLI it installs include neither that enrichment nor that coverage file. Exact IAM policies are on the same page.
 
+Denied or missing CloudWatch data is reported as unknown, never idle:
+affected resources are excluded from waste and totals and the scan is
+flagged `scan_status: partial` in the tool output. A partial scan still
+exits with code 0, so `fail-on-waste` can pass on partial data; check
+`scan_status` in `audit_report.json` if that matters to your gate.
+
 Exact IAM actions the live single-account scan calls: `ec2:DescribeInstances`, `ec2:DescribeVolumes`, `ec2:DescribeAddresses`, `ec2:DescribeNatGateways`, `cloudwatch:GetMetricStatistics`, `rds:DescribeDBInstances`, `pricing:GetProducts`. CSV mode calls no AWS APIs. No telemetry; paid gated features only POST `product_id` and `license_key` to Gumroad to verify the key.
 
 ## Quickstart
@@ -59,7 +65,7 @@ jobs:
 | `region` | AWS region(s) to scan in live mode, comma-separated | `us-east-1` |
 | `fail-on-waste` | Fail workflow if estimated monthly USD waste exceeds threshold **(Pro)** | `''` |
 | `gumroad_license_key` | Pro subscription key, passed as `${{ secrets.GUMROAD_LICENSE_KEY }}` | `''` |
-| `package-version` | PyPI version constraint for `aws-finops-auditor` | `>=1.2.4,<2.0.0` |
+| `package-version` | PyPI version constraint for `aws-finops-auditor` | `>=1.3.0,<2.0.0` |
 
 | Output | Description |
 | :--- | :--- |
